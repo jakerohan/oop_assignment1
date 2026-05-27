@@ -1,0 +1,10 @@
+needed to find a way to convert time and duration so it can be parsed through python. maybe convert everything to minutes (12:00am = minute 0, 11:59pm = 1439)?
+
+add getters and setter (not asked for, but might be expected anyway)
+
+add __str__ methods
+
+need a check for if a member is trying to add themselves to a class twice
+
+sessions max participants should come straight from the rooms class
+
