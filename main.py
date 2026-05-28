@@ -1,14 +1,14 @@
 class Session:
-    def __init__(self, class_type, room, instructor, start_time, duration):
+    def __init__(self, class_type, room, trainer, start_time, duration):
 
         self.class_type = class_type
         self.room = room
-        self.instructor = instructor
+        self.trainer = trainer
         self.start_time = str(start_time)
         self.duration = str(duration)
         self.participants = []
         self.max_participants = room.max_participants
-        self.check_availability()
+        self.check_bookings()
 
     def get_max_participants(self):
         return f'this class is in room {self.room.room_name} which has a max of {self.room.max_participants} participants'
@@ -26,27 +26,37 @@ class Session:
     #    time_in_minutes = int(hour_min[0]) * 60 + int(hour_min[1])
     #    return time_in_minutes
 
-    def check_availability(self):
-        hour_min = self.start_time.split(':')
-        min_var = 0
-        dur_var = int(self.duration)/30
+    def check_bookings(self):
+        time_slots_required = []
+        booking_date = self.start_time.split('-')[0]
+        booking_time = self.start_time.split('-')[1]
+        booking_hour = int(booking_time.split(':')[0])
+        booking_minute = int(booking_time.split(':')[1])
+        duration_var = int(self.duration)
+        duration_count = 0
 
-        if int(hour_min[1]) <= 30:
-            min_var = 0
+        time_slot = 0
+
+        while duration_var > 0:
+            duration_count += 1
+            duration_var -= 30
+
+        if booking_minute == '00':
+            time_slot = booking_hour * 2
         else:
-            min_var = 1
+            time_slot = booking_hour * 2 + 1
 
-        start_time_block = int(hour_min[0]) * 2 + min_var
-        needed_availability = []
-        while dur_var > 0:
-            needed_availability.append(int(start_time_block + dur_var))
-            dur_var -= 1
-        #check against the rooms availability string
-        for i in needed_availability:
-            if i not in self.room.availability:
-                print(f'Room {self.room.room_name} is unavailable at that time')
+        while duration_count > 0:
+            time_slots_required.append(f'{booking_date}-{time_slot + duration_count - 1}')
+            duration_count -= 1
+
+        for i in time_slots_required:
+            if i in self.room.bookings:
+                print(f'room is booked for that time')
+                return
             else:
-                self.room.availability.remove(i)
+                self.room.bookings.append(i)
+
 
 class Customer:
     def __init__(self, customer_id, name, gender, age, ph_number):
@@ -58,9 +68,9 @@ class Customer:
         self.sessions = []
 
 
-class Instructor:
-    def __init__(self, instructor_id,  name, speciality):
-        self.instructor_id = instructor_id
+class Trainer:
+    def __init__(self, trainer_id,  name, speciality):
+        self.trainer_id = trainer_id
         self.name = name
         self.speciality = speciality.lower()
         self.sessions = []
@@ -75,17 +85,13 @@ class Room:
         self.SSF_classes_list = ['yoga', 'pilates', 'hiit']
 
         # availability splits the day into 30 min blocks, then removes them from the list when being used.
-        self.availability = []
-        self.generate_availability()
-
-    def generate_availability(self):
-        count = 0
-        while count < 48:
-            self.availability.append(count)
-            count += 1
+        self.bookings = []
 
     def get_possible_classes(self):
         return f'Room {self.room_name} can host: {self.possible_classes}'
+
+    def get_bookings(self):
+        return f'Current bookings are: {self.bookings}'
 
     def add_possible_class(self, class_type):
         if class_type.lower() in self.SSF_classes_list:
@@ -102,11 +108,9 @@ class Room:
             self.possible_classes.remove(class_type.lower())
             print(f'{class_type} class removed from room {self.room_name}')
 
-    #def set_avaliability(self):
-
 
 def main():
-    jake = Customer(1111, "Jake", "Male", 36, "0430170380")
+    #jake = Customer(1111, "Jake", "Male", 36, "0430170380")
     room1a = Room('room1a', 15)
     room1a.add_possible_class('Yoga')
     room1a.add_possible_class('Pilates')
@@ -115,13 +119,14 @@ def main():
     room1a.remove_possible_class('Yoga')
     print(room1a.get_possible_classes())
 
-    brooke = Instructor(1234, "Brooke", "yoga")
+    brooke = Trainer(1234, "Brooke", "yoga")
+    tim = Trainer(4321, "Tim", "hiit")
 
-    yoga_session = Session('yoga', room1a, brooke, '20:30', 60)
+    yoga_session = Session('yoga', room1a, brooke, '01/06/26-20:30', 60)
 
     print(room1a.availability)
 
-    hiit_session = Session('hiit', room1a, brooke, '21:00', 60)
+    hiit_session = Session('hiit', room1a, tim, '21:00', 60)
 
     #print(yoga_session.get_max_participants())
 
