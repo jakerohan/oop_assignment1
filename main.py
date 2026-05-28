@@ -1,138 +1,36 @@
-class Session:
-    def __init__(self, class_type, room, trainer, start_time, duration):
+from room import Room
+from member import Member
+from trainer import Trainer
+from session import Session
 
-        self.class_type = class_type
-        self.room = room
-        self.trainer = trainer
-        self.start_time = str(start_time)
-        self.duration = str(duration)
-        self.members = []
-        self.max_members = room.max_members
-        self.check_bookings()
+def test_add_member_to_session(session, member):
+    print(f'\n==========\n')
+    session.add_member(member)
 
-    def get_max_members(self):
-        return f'this class is in room {self.room.room_name} which has a max of {self.room.max_members} members'
+def test_duplicate_add_member_to_session(session, member):
+    print(f'\n==========\n')
+    session.add_member(member)
+    session.add_member(member)
 
-    def add_member(self, member):
-        member_in_class = False if member not in self.members else True
-        if member_in_class:
-            print(f'{member} already in class')
-        class_full = True if len(self.members)  == self.max_members else False
-        if class_full:
-            print(f'The class is full')
-        if not class_full and not member_in_class:
-            self.members.append(member)
-            print(f'{member} added to class')
+def test_remove_member_from_session(session, member):
+    print(f'\n==========\n')
+    session.remove_member(member)
 
-    def remove_member(self, member):
-        member_in_class = True if member in self.members else False
-        if member_in_class:
-            self.members.remove(member)
-            print(f'{member} has been removed from class')
-        else:
-            print(f'{member} not in class')
+def test_not_in_session(session, member):
+    print(f'\n==========\n')
+    session.remove_member(member)
 
-    def __str__(self):
-        output = f'==========\n{self.class_type} Class\n{self.start_time} - {self.duration}mins\n==========\nRoom: {self.room}\nTrainer: {self.trainer}\nMembers:\n'
-        if len(self.members) > 0:
-            for member in self.members:
-                output += f'{member}'
-        else:
-            output += 'No members in class'
-        return output
+def test_session_capacity(session, members_list, member):
+    print(f'\n==========\n')
+    for mem in members_list:
+        session.add_member(mem)
+    session.add_member(member)
 
-    def check_bookings(self):
-        time_slots_required = []
-        booking_date = self.start_time.split('-')[0]
-        booking_time = self.start_time.split('-')[1]
-        booking_hour = int(booking_time.split(':')[0])
-        booking_minute = int(booking_time.split(':')[1])
-        duration_var = int(self.duration)
-        duration_count = 0
-
-        while duration_var > 0:
-            duration_count += 1
-            duration_var -= 30
-
-        time_slot = 0
-        if booking_minute == 0:
-            time_slot = booking_hour * 2
-        else:
-            time_slot = booking_hour * 2 + 1
-
-        while duration_count > 0:
-            time_slots_required.append(f'{booking_date}-{time_slot + duration_count - 1}')
-            duration_count -= 1
-
-        booking_conflict = False
-        for i in time_slots_required:
-            if i in self.room.bookings:
-                print(f'room is booked for that time')
-                booking_conflict = True
-        for i in time_slots_required:
-            if not booking_conflict:
-                self.room.bookings.append(i)
-
-
-class Member:
-    def __init__(self, member_id, name, gender, age, ph_number):
-        self.member_id = member_id
-        self.name = name
-        self.gender = gender
-        self.age = age
-        self.ph_number = ph_number
-        self.sessions = []
-
-    def __str__(self):
-        return f'name: {self.name} - ID: {self.member_id}\n'
-
-
-class Trainer:
-    def __init__(self, trainer_id,  name, speciality):
-        self.trainer_id = trainer_id
-        self.name = name
-        self.speciality = speciality.lower()
-        self.sessions = []
-
-    def __str__(self):
-        return f'name: {self.name} - ID: {self.trainer_id}\n'
-
-
-class Room:
-    def __init__(self, room_name, max_members):
-        self.room_name = room_name
-        self.max_members = max_members
-        self.possible_classes = []
-        self.sessions = []
-        self.SSF_classes_list = ['yoga', 'pilates', 'hiit']
-        self.bookings = []
-
-    def get_possible_classes(self):
-        return f'Room {self.room_name} can host: {self.possible_classes}'
-
-    def get_bookings(self):
-        return f'Current bookings are: {self.bookings}'
-
-    def add_possible_class(self, class_type):
-        if class_type.lower() in self.SSF_classes_list:
-            if class_type.lower() not in self.possible_classes:
-                self.possible_classes.append(class_type.lower())
-                print(f'{class_type} class added to room {self.room_name}')
-            else:
-                print(f'{class_type} is already listed under room {self.room_name}')
-        else:
-            print(f'{class_type} is not a class provided by Southern Shore Fitness')
-
-    def remove_possible_class(self, class_type):
-        if class_type.lower() in self.possible_classes:
-            self.possible_classes.remove(class_type.lower())
-            print(f'{class_type} class removed from room {self.room_name}')
-
-    def __str__(self):
-        return f'{self.room_name}'
-
-
-
+def test_booking_time_conflict():
+    tim = Trainer(4321, "Tim", "hiit")
+    room3 = Room('room3', 30)
+    session1 = Session('yoga', 'room3', 'tim', '12/05/2026-16:30', '90')
+    session2 = Session('yoga', 'room3', 'tim', '12/05/2026-17:30', '60')
 
 def main():
     jake = Member(1111, "Jake", "Male", 36, "0430170380")
@@ -191,5 +89,20 @@ def main():
     ben = Trainer(6543, "Ben", "pilates")
     jess = Trainer(4567, "Jess", "yoga")
     dan = Trainer(7654, "Dan", "hiit")
+
+
+    yoga_session = Session('yoga', room1a, brooke, '01/06/26-09:00', 60)
+    hiit_session = Session('hiit', room1b, tim, '01/06/26-12:00', 60)
+    pilates_session = Session('pilates', room1a, sarah, '01/06/26-18:00', 60)
+    capacity_session = Session('yoga', room2a, laura, '02/06/26-10:00', 60)
+
+    test_add_member_to_session(yoga_session, emily)
+    test_duplicate_add_member_to_session(yoga_session, jake)
+    test_remove_member_from_session(yoga_session, emily)
+    test_not_in_session(yoga_session, chloe)
+
+    members_list = [ava, william, sophia, james, isabella, lucas, mia, ethan, charlotte, mason, amelia, oliver]
+    test_session_capacity(capacity_session, members_list, harper)
+    test_booking_time_conflict()
 
 main()
